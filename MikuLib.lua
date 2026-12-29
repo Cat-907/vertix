@@ -733,26 +733,29 @@ function Lib:CreateWindow(cfg)
     local cam = workspace.CurrentCamera
     if cam then conexiones[#conexiones + 1] = cam:GetPropertyChangedSignal("ViewportSize"):Connect(aplicarTamano) end
 
-    local boton = N("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), BackgroundColor3 = BLANCO, BorderSizePixel = 0, Visible = false }, gui)
-    N("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
+    local boton = N("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromOffset(124, 42), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), BackgroundColor3 = BLANCO, BorderSizePixel = 0, Visible = false }, gui)
+    N("UICorner", { CornerRadius = UDim.new(0, 15) }, boton)
     G(N("UIGradient", { Rotation = 45 }, boton))
     local anillo = N("UIStroke", { Thickness = 2, Transparency = 0.2, Color = BLANCO }, boton)
     rgbAnillo = N("UIGradient", { Rotation = 90 }, anillo)
+    local bisel = N("Frame", { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 1 }, boton)
+    N("UICorner", { CornerRadius = UDim.new(0, 12) }, bisel)
+    N("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 242, 255)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(86, 204, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(34, 110, 200)) }) }, bisel)
+    N("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 }, bisel)
+    local sombraInt = N("Frame", { Size = UDim2.new(1, -16, 0, 7), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), BackgroundColor3 = Color3.fromRGB(10, 60, 130), BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 1 }, boton)
+    N("UICorner", { CornerRadius = UDim.new(0, 6) }, sombraInt)
+    local brillo = N("Frame", { Size = UDim2.new(1, -14, 0.42, 0), Position = UDim2.fromOffset(7, 3), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0, ZIndex = 4 }, boton)
+    N("UICorner", { CornerRadius = UDim.new(0, 10) }, brillo)
+    N("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) }) }, brillo)
     if cfg.OrbImage and tostring(cfg.OrbImage) ~= "" then
         local id = tostring(cfg.OrbImage)
         local imgOrb = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Image = (id:find("rbxasset") and id) or ("rbxassetid://" .. id), ScaleType = Enum.ScaleType.Crop, ZIndex = 2 }, boton)
-        N("UICorner", { CornerRadius = UDim.new(1, 0) }, imgOrb)
+        N("UICorner", { CornerRadius = UDim.new(0, 12) }, imgOrb)
     else
-        local oscuro = Color3.fromRGB(4, 14, 22)
-        local arcoClip = N("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromOffset(28, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 11), ZIndex = 2 }, boton)
-        local arco = N("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(28, 28), ZIndex = 2 }, arcoClip)
-        N("UICorner", { CornerRadius = UDim.new(1, 0) }, arco)
-        N("UIStroke", { Thickness = 3, Color = oscuro }, arco)
-        for _, lado in ipairs({ 0, 1 }) do
-            local copa = N("Frame", { BackgroundColor3 = oscuro, BorderSizePixel = 0, Size = UDim2.fromOffset(8, 14), AnchorPoint = Vector2.new(lado, 0), Position = UDim2.new(lado, lado == 0 and 7 or -7, 0, 23), ZIndex = 3 }, boton)
-            N("UICorner", { CornerRadius = UDim.new(0, 4) }, copa)
-        end
-        local nota = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 25), Font = F_TIT, TextSize = 14, Text = "♪", TextColor3 = oscuro, ZIndex = 3 }, boton)
+        local texto = tostring(cfg.OrbText or "MIKU HUB")
+        local sombraT = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 1), Font = F_DISP, TextSize = 12, Text = texto, TextColor3 = Color3.fromRGB(20, 80, 150), TextTransparency = 0.45, ZIndex = 2 }, boton)
+        local etq = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Font = F_DISP, TextSize = 12, Text = texto, TextColor3 = Color3.fromRGB(255, 255, 255), ZIndex = 3 }, boton)
+        N("UIStroke", { Thickness = 1.2, Color = Color3.fromRGB(8, 50, 110), Transparency = 0.15 }, etq)
     end
     local escalaBoton = N("UIScale", { Scale = 1 }, boton)
     task.spawn(function()
