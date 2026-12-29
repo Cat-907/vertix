@@ -41,6 +41,7 @@ local function fnt(n, fb)
     return (ok and f) or fb
 end
 local F_TIT = fnt("GothamBlack", Enum.Font.GothamBold)
+local F_DISP = fnt("Michroma", Enum.Font.GothamBlack)
 local F_BOLD = Enum.Font.GothamBold
 local F_MED = Enum.Font.GothamMedium
 local F_REG = Enum.Font.Gotham
@@ -178,17 +179,33 @@ local function construirElementos(pagina)
     local M = {}
 
     local function tarjeta(o, ctrlAncho)
-        local card = T(N("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, BackgroundTransparency = 0.18 }, pagina), "BackgroundColor3", "Tarjeta")
-        N("UICorner", { CornerRadius = UDim.new(0, 9) }, card)
-        T(N("UIStroke", { Thickness = 1, Transparency = 0.45 }, card), "Color", "Borde")
-        N("UISizeConstraint", { MinSize = Vector2.new(0, 38) }, card)
-        N("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, card)
+        local card = T(N("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, BackgroundTransparency = 0.38 }, pagina), "BackgroundColor3", "Tarjeta")
+        N("UICorner", { CornerRadius = UDim.new(0, 8) }, card)
+        T(N("UIStroke", { Thickness = 1, Transparency = 0.72 }, card), "Color", "Acento")
+        N("UIGradient", { Rotation = 0, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.45) }) }, card)
+        N("UIPadding", { PaddingTop = UDim.new(0, 7), PaddingBottom = UDim.new(0, 7), PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, card)
         N("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, card)
-        local fila = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1 }, card)
-        local texto = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -(ctrlAncho or 0), 0, 0), AutomaticSize = Enum.AutomaticSize.Y }, fila)
-        N("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, texto)
-        local titulo = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = F_MED, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, RichText = true, Text = tostring(o.Title or ""), LayoutOrder = 1 }, texto), "TextColor3", "Texto")
-        local desc = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = F_REG, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, RichText = true, Text = tostring(o.Desc or ""), Visible = (o.Desc ~= nil and o.Desc ~= ""), LayoutOrder = 2 }, texto), "TextColor3", "Sub")
+        local fila = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1 }, card)
+        local texto = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -(ctrlAncho or 0), 1, 0) }, fila)
+        N("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center }, texto)
+        local titulo = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Font = F_MED, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, RichText = true, Text = tostring(o.Title or ""), LayoutOrder = 1 }, texto), "TextColor3", "Texto")
+        local desc = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), Font = F_REG, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, RichText = true, Text = tostring(o.Desc or ""), Visible = (o.Desc ~= nil and o.Desc ~= ""), LayoutOrder = 2 }, texto), "TextColor3", "Sub")
+        local function ajustar()
+            local th = math.max(14, titulo.TextBounds.Y)
+            titulo.Size = UDim2.new(1, 0, 0, th)
+            local dh = 0
+            if desc.Visible then
+                local d = math.max(12, desc.TextBounds.Y)
+                desc.Size = UDim2.new(1, 0, 0, d)
+                dh = d + 2
+            end
+            fila.Size = UDim2.new(1, 0, 0, math.max(20, th + dh))
+        end
+        titulo:GetPropertyChangedSignal("TextBounds"):Connect(ajustar)
+        desc:GetPropertyChangedSignal("TextBounds"):Connect(ajustar)
+        desc:GetPropertyChangedSignal("Visible"):Connect(ajustar)
+        titulo:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+        task.defer(ajustar)
         return card, fila, titulo, desc
     end
 
@@ -214,7 +231,7 @@ local function construirElementos(pagina)
             ponIcono(img, o.Icon)
             x = 36
         end
-        local t = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -x, 1, 0), Position = UDim2.fromOffset(x, 0), Font = F_BOLD, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(tostring(o.Title or "")), TextColor3 = BLANCO }, f)
+        local t = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -x, 1, 0), Position = UDim2.fromOffset(x, 0), Font = F_DISP, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(tostring(o.Title or "")), TextColor3 = BLANCO }, f)
         G(N("UIGradient", {}, t))
         T(N("Frame", { Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1), BorderSizePixel = 0, BackgroundTransparency = 0.55 }, f), "BackgroundColor3", "Borde")
         local ob = {}
@@ -577,6 +594,7 @@ function Lib:CreateWindow(cfg)
     local borde = N("UIStroke", { Thickness = 2, Color = BLANCO }, main)
     local rgbBorde = N("UIGradient", { Rotation = 0 }, borde)
     local rgbAnillo
+    local rgbTitulo
     local function colorRGB(t, k)
         local h = 0.55 + 0.07 * math.sin(t * 1.3 + k * 2.1)
         return Color3.fromHSV(h, 0.62 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.9 + k)), 1)
@@ -587,6 +605,10 @@ function Lib:CreateWindow(cfg)
         if relojRGB - ultRGB < 0.03 then return end
         ultRGB = relojRGB
         if main.Visible then
+            if rgbTitulo then
+                rgbTitulo.Offset = Vector2.new(math.sin(relojRGB * 0.8) * 0.4, 0)
+                rgbTitulo.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0.6)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 2.2)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.8)) })
+            end
             rgbBorde.Rotation = (relojRGB * 70) % 360
             rgbBorde.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 1.6)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.2)) })
         elseif rgbAnillo then
@@ -608,8 +630,8 @@ function Lib:CreateWindow(cfg)
     G(N("UIGradient", { Rotation = 90 }, divisor))
 
     local cabecera = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), ZIndex = 5 }, main)
-    local tit = N("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(14, 10), Font = F_TIT, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = titulo, TextColor3 = BLANCO, ZIndex = 6 }, cabecera)
-    G(N("UIGradient", {}, tit))
+    local tit = N("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(14, 10), Font = F_DISP, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Text = titulo, TextColor3 = BLANCO, ZIndex = 6 }, cabecera)
+    rgbTitulo = N("UIGradient", {}, tit)
     local sub = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 14), Position = UDim2.fromOffset(0, 13), Font = F_MED, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Text = autor, ZIndex = 6 }, cabecera), "TextColor3", "Sub")
     local ver = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(SW - 20, 14), Position = UDim2.fromOffset(14, 32), Font = F_MED, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(cfg.Version or ""), ZIndex = 6 }, cabecera), "TextColor3", "Acento")
     local function acomodarSub()
@@ -618,7 +640,7 @@ function Lib:CreateWindow(cfg)
     tit:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodarSub)
     task.defer(acomodarSub)
 
-    local tituloPag = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -SW - 110, 0, 24), Position = UDim2.fromOffset(SW + 14, 14), Font = F_TIT, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Text = "", ZIndex = 6 }, cabecera), "TextColor3", "Texto")
+    local tituloPag = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -SW - 110, 0, 24), Position = UDim2.fromOffset(SW + 14, 14), Font = F_DISP, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Text = "", ZIndex = 6 }, cabecera), "TextColor3", "Texto")
     local lineaCab = N("Frame", { Size = UDim2.new(1, -SW - 28, 0, 1), Position = UDim2.fromOffset(SW + 14, 55), BackgroundColor3 = BLANCO, BorderSizePixel = 0, BackgroundTransparency = 0.5, ZIndex = 5 }, main)
     G(N("UIGradient", {}, lineaCab))
 
