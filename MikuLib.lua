@@ -279,7 +279,7 @@ local function construirElementos(pagina)
         G(N("UIGradient", { Rotation = 45 }, pill))
         local ch = chevron(pill, th().Oscuro)
         ch.Rotation = -90
-        local hit = N("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 5 }, card)
+        local hit = N("TextButton", { BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 5 }, fila)
         hit.Activated:Connect(function()
             tw(card, 0.08, { BackgroundColor3 = th().Borde })
             task.delay(0.1, function() if card.Parent then tw(card, 0.25, { BackgroundColor3 = th().Tarjeta }) end end)
