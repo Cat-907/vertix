@@ -246,6 +246,45 @@ local function construirElementos(pagina)
         T(N("Frame", { Size = UDim2.new(1, 0, 0, 1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), BorderSizePixel = 0, BackgroundTransparency = 0.5 }, f), "BackgroundColor3", "Borde")
     end
 
+    local function bajarImagen(url, archivo)
+        if not (getcustomasset and writefile and isfile) then return nil end
+        local ok = pcall(function()
+            if not isfile(archivo) then
+                local datos = game:HttpGet(url)
+                if type(datos) ~= "string" or #datos < 200 or datos:sub(1, 1) == "<" then error("img") end
+                writefile(archivo, datos)
+            end
+        end)
+        if not ok then return nil end
+        local ok2, id = pcall(getcustomasset, archivo)
+        return ok2 and id or nil
+    end
+
+    function M:Image(o)
+        o = o or {}
+        local alto = math.clamp(tonumber(o.Height) or 120, 40, 240)
+        local card = T(N("Frame", { Size = UDim2.new(1, 0, 0, alto), BorderSizePixel = 0, BackgroundTransparency = 0.38, ClipsDescendants = true }, pagina), "BackgroundColor3", "Tarjeta")
+        N("UICorner", { CornerRadius = UDim.new(0, 10) }, card)
+        T(N("UIStroke", { Thickness = 1, Transparency = 0.5 }, card), "Color", "Acento")
+        local img = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 1 }, card)
+        N("UICorner", { CornerRadius = UDim.new(0, 10) }, img)
+        local function poner(id)
+            if id and img.Parent then
+                img.Image = id
+                tw(img, 0.4, { ImageTransparency = 0 })
+            end
+        end
+        if o.AssetId then
+            poner((tostring(o.AssetId):find("rbxasset") and tostring(o.AssetId)) or ("rbxassetid://" .. tostring(o.AssetId)))
+        elseif o.Url then
+            task.spawn(function() poner(bajarImagen(o.Url, o.Cache or "MikuHub_imagen.png")) end)
+        end
+        local ob = {}
+        function ob:Destroy() card:Destroy() end
+        function ob:SetVisible(v) card.Visible = v and true or false end
+        return ob
+    end
+
     function M:Paragraph(o)
         local card, fila, titulo, desc = tarjeta(o, 0)
         if o.Image then
@@ -699,7 +738,22 @@ function Lib:CreateWindow(cfg)
     G(N("UIGradient", { Rotation = 45 }, boton))
     local anillo = N("UIStroke", { Thickness = 2, Transparency = 0.2, Color = BLANCO }, boton)
     rgbAnillo = N("UIGradient", { Rotation = 90 }, anillo)
-    T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Font = F_TIT, TextSize = 18, Text = "M" }, boton), "TextColor3", "Oscuro")
+    if cfg.OrbImage and tostring(cfg.OrbImage) ~= "" then
+        local id = tostring(cfg.OrbImage)
+        local imgOrb = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Image = (id:find("rbxasset") and id) or ("rbxassetid://" .. id), ScaleType = Enum.ScaleType.Crop, ZIndex = 2 }, boton)
+        N("UICorner", { CornerRadius = UDim.new(1, 0) }, imgOrb)
+    else
+        local oscuro = Color3.fromRGB(4, 14, 22)
+        local arcoClip = N("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromOffset(28, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 11), ZIndex = 2 }, boton)
+        local arco = N("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(28, 28), ZIndex = 2 }, arcoClip)
+        N("UICorner", { CornerRadius = UDim.new(1, 0) }, arco)
+        N("UIStroke", { Thickness = 3, Color = oscuro }, arco)
+        for _, lado in ipairs({ 0, 1 }) do
+            local copa = N("Frame", { BackgroundColor3 = oscuro, BorderSizePixel = 0, Size = UDim2.fromOffset(8, 14), AnchorPoint = Vector2.new(lado, 0), Position = UDim2.new(lado, lado == 0 and 7 or -7, 0, 23), ZIndex = 3 }, boton)
+            N("UICorner", { CornerRadius = UDim.new(0, 4) }, copa)
+        end
+        local nota = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 25), Font = F_TIT, TextSize = 14, Text = "♪", TextColor3 = oscuro, ZIndex = 3 }, boton)
+    end
     local escalaBoton = N("UIScale", { Scale = 1 }, boton)
     task.spawn(function()
         while boton.Parent do
