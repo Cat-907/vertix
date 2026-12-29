@@ -816,7 +816,53 @@ function Lib:CreateWindow(cfg)
         end)
     end
     function ventana:Toggle() if abierta then ventana:Close() else ventana:Open() end end
-    btnCerrar.Activated:Connect(function() ventana:Close() end)
+    local alDestruir = {}
+    function ventana:OnDestroy(f) if type(f) == "function" then alDestruir[#alDestruir + 1] = f end end
+    local confirmando = false
+    local function confirmarCierre()
+        if confirmando then return end
+        confirmando = true
+        local velo = N("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 200 }, gui)
+        tw(velo, 0.2, { BackgroundTransparency = 0.45 })
+        local caja = T(N("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(310, 168), BorderSizePixel = 0, ZIndex = 201 }, velo), "BackgroundColor3", "Fondo")
+        N("UICorner", { CornerRadius = UDim.new(0, 16) }, caja)
+        local esc = N("UIScale", { Scale = escalaValor() * 0.9 }, caja)
+        tw(esc, 0.25, { Scale = escalaValor() }, Enum.EasingStyle.Back)
+        local borde2 = N("UIStroke", { Thickness = 2, Color = BLANCO }, caja)
+        G(N("UIGradient", { Rotation = 35 }, borde2))
+        local fondoC = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = "rbxassetid://" .. ID_FONDO, ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.7, ZIndex = 201 }, caja)
+        local veloC = N("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundTransparency = 0.25, ZIndex = 202 }, caja)
+        T(veloC, "BackgroundColor3", "Fondo")
+        local ic = N("Frame", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(18, 18), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 203 }, caja)
+        N("UICorner", { CornerRadius = UDim.new(1, 0) }, ic)
+        G(N("UIGradient", { Rotation = 45 }, ic))
+        T(N("Frame", { Size = UDim2.fromOffset(4, 15), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.45, 0), BorderSizePixel = 0, ZIndex = 204 }, ic), "BackgroundColor3", "Oscuro")
+        T(N("Frame", { Size = UDim2.fromOffset(4, 4), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.78, 0), BorderSizePixel = 0, ZIndex = 204 }, ic), "BackgroundColor3", "Oscuro")
+        local tt = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -86, 0, 20), Position = UDim2.fromOffset(68, 18), Font = F_DISP, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Text = "CERRAR " .. string.upper(titulo), TextColor3 = BLANCO, ZIndex = 203 }, caja)
+        G(N("UIGradient", {}, tt))
+        T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -86, 0, 44), Position = UDim2.fromOffset(68, 42), Font = F_REG, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, Text = "¿Seguro que quieres cerrar todo? Se apagan todas las funciones y se cierra el script.", ZIndex = 203 }, caja), "TextColor3", "Sub")
+        local function cerrarDialogo()
+            confirmando = false
+            tw(velo, 0.15, { BackgroundTransparency = 1 })
+            task.delay(0.16, function() velo:Destroy() end)
+        end
+        local function boton(txt, x, acento, f)
+            local b = N("TextButton", { AutoButtonColor = false, Text = "", AnchorPoint = Vector2.new(x, 1), Position = UDim2.new(x, x == 0 and 18 or -18, 1, -16), Size = UDim2.new(0.5, -27, 0, 36), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 203 }, caja)
+            N("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
+            if acento then
+                G(N("UIGradient", { Rotation = 0 }, b))
+            else
+                T(b, "BackgroundColor3", "Tarjeta")
+                T(N("UIStroke", { Thickness = 1.4, Transparency = 0.3 }, b), "Color", "Acento")
+            end
+            local lb = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Font = F_BOLD, TextSize = 13, Text = txt, ZIndex = 204 }, b)
+            if acento then T(lb, "TextColor3", "Oscuro") else T(lb, "TextColor3", "Texto") end
+            b.Activated:Connect(f)
+        end
+        boton("Cancelar", 0, false, cerrarDialogo)
+        boton("Sí, cerrar", 1, true, function() ventana:Destroy() end)
+    end
+    btnCerrar.Activated:Connect(confirmarCierre)
     btnMin.Activated:Connect(function() ventana:Close() end)
     arrastrable(cabecera, main, function() return escala.Scale end)
 
@@ -840,6 +886,7 @@ function Lib:CreateWindow(cfg)
     function ventana:FinishInitialization() if primera then primera = false ventana:Open() end end
     ventana.Gui = gui
     function ventana:Destroy()
+        for _, f in ipairs(alDestruir) do pcall(f) end
         for _, c in ipairs(conexiones) do pcall(function() c:Disconnect() end) end
         gui:Destroy()
     end
