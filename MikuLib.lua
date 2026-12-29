@@ -634,6 +634,7 @@ function Lib:CreateWindow(cfg)
     local rgbBorde = N("UIGradient", { Rotation = 0 }, borde)
     local rgbAnillo
     local rgbTitulo
+    local rgbOrbTitulo
     local function colorRGB(t, k)
         local h = 0.55 + 0.07 * math.sin(t * 1.3 + k * 2.1)
         return Color3.fromHSV(h, 0.62 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.9 + k)), 1)
@@ -651,6 +652,10 @@ function Lib:CreateWindow(cfg)
             rgbBorde.Rotation = (relojRGB * 70) % 360
             rgbBorde.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 1.6)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.2)) })
         elseif rgbAnillo then
+            if rgbOrbTitulo then
+                rgbOrbTitulo.Offset = Vector2.new(math.sin(relojRGB * 0.8) * 0.4, 0)
+                rgbOrbTitulo.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0.6)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 2.2)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.8)) })
+            end
             rgbAnillo.Rotation = (relojRGB * 90) % 360
             rgbAnillo.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 1.6)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.2)) })
         end
@@ -733,30 +738,30 @@ function Lib:CreateWindow(cfg)
     local cam = workspace.CurrentCamera
     if cam then conexiones[#conexiones + 1] = cam:GetPropertyChangedSignal("ViewportSize"):Connect(aplicarTamano) end
 
-    local boton = N("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromOffset(124, 42), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), BackgroundColor3 = BLANCO, BorderSizePixel = 0, Visible = false }, gui)
-    N("UICorner", { CornerRadius = UDim.new(0, 15) }, boton)
-    G(N("UIGradient", { Rotation = 45 }, boton))
-    local anillo = N("UIStroke", { Thickness = 2, Transparency = 0.2, Color = BLANCO }, boton)
+    local boton = N("TextButton", { AutoButtonColor = false, Text = "", Size = UDim2.fromOffset(156, 46), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), BackgroundColor3 = th().Panel, BorderSizePixel = 0, Visible = false }, gui)
+    T(boton, "BackgroundColor3", "Panel")
+    N("UICorner", { CornerRadius = UDim.new(1, 0) }, boton)
+    N("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, th().Tarjeta), ColorSequenceKeypoint.new(1, th().Fondo) }) }, boton)
+    local anillo = N("UIStroke", { Thickness = 2, Transparency = 0.1, Color = BLANCO }, boton)
     rgbAnillo = N("UIGradient", { Rotation = 90 }, anillo)
-    local bisel = N("Frame", { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 1 }, boton)
-    N("UICorner", { CornerRadius = UDim.new(0, 12) }, bisel)
-    N("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 242, 255)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(86, 204, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(34, 110, 200)) }) }, bisel)
-    N("UIStroke", { Thickness = 1.5, Color = Color3.fromRGB(255, 255, 255), Transparency = 0.55 }, bisel)
-    local sombraInt = N("Frame", { Size = UDim2.new(1, -16, 0, 7), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), BackgroundColor3 = Color3.fromRGB(10, 60, 130), BackgroundTransparency = 0.6, BorderSizePixel = 0, ZIndex = 1 }, boton)
-    N("UICorner", { CornerRadius = UDim.new(0, 6) }, sombraInt)
-    local brillo = N("Frame", { Size = UDim2.new(1, -14, 0.42, 0), Position = UDim2.fromOffset(7, 3), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0, ZIndex = 4 }, boton)
-    N("UICorner", { CornerRadius = UDim.new(0, 10) }, brillo)
-    N("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) }) }, brillo)
+    local brilloOrb = N("Frame", { Size = UDim2.new(1, -22, 0, 12), Position = UDim2.fromOffset(11, 3), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 2 }, boton)
+    N("UICorner", { CornerRadius = UDim.new(1, 0) }, brilloOrb)
+    N("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, brilloOrb)
+    local chip = N("Frame", { Size = UDim2.fromOffset(34, 34), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 7, 0.5, 0), BackgroundColor3 = BLANCO, BorderSizePixel = 0, ZIndex = 3 }, boton)
+    N("UICorner", { CornerRadius = UDim.new(1, 0) }, chip)
+    G(N("UIGradient", { Rotation = 45 }, chip))
+    N("UIStroke", { Thickness = 1.2, Color = Color3.fromRGB(255, 255, 255), Transparency = 0.6 }, chip)
     if cfg.OrbImage and tostring(cfg.OrbImage) ~= "" then
         local id = tostring(cfg.OrbImage)
-        local imgOrb = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Image = (id:find("rbxasset") and id) or ("rbxassetid://" .. id), ScaleType = Enum.ScaleType.Crop, ZIndex = 2 }, boton)
-        N("UICorner", { CornerRadius = UDim.new(0, 12) }, imgOrb)
+        local imgOrb = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = (id:find("rbxasset") and id) or ("rbxassetid://" .. id), ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, chip)
+        N("UICorner", { CornerRadius = UDim.new(1, 0) }, imgOrb)
     else
-        local texto = tostring(cfg.OrbText or "MIKU HUB")
-        local sombraT = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 1), Font = F_DISP, TextSize = 12, Text = texto, TextColor3 = Color3.fromRGB(20, 80, 150), TextTransparency = 0.45, ZIndex = 2 }, boton)
-        local etq = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Font = F_DISP, TextSize = 12, Text = texto, TextColor3 = Color3.fromRGB(255, 255, 255), ZIndex = 3 }, boton)
-        N("UIStroke", { Thickness = 1.2, Color = Color3.fromRGB(8, 50, 110), Transparency = 0.15 }, etq)
+        local icoOrb = N("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = Color3.fromRGB(4, 14, 22), Visible = false, ZIndex = 4 }, chip)
+        ponIcono(icoOrb, cfg.OrbIcon or "sparkles")
     end
+    local tOrb = N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(49, 8), Font = F_DISP, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(cfg.OrbText or titulo), TextColor3 = BLANCO, ZIndex = 3 }, boton)
+    rgbOrbTitulo = N("UIGradient", {}, tOrb)
+    T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.new(1, -56, 0, 12), Position = UDim2.fromOffset(49, 27), Font = F_MED, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Text = "toca para abrir", ZIndex = 3 }, boton), "TextColor3", "Sub")
     local escalaBoton = N("UIScale", { Scale = 1 }, boton)
     task.spawn(function()
         while boton.Parent do
