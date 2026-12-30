@@ -634,6 +634,7 @@ function Lib:CreateWindow(cfg)
     local rgbBorde = N("UIGradient", { Rotation = 0 }, borde)
     local rgbAnillo
     local rgbTitulo
+    local rgbSub
     local rgbOrbTitulo
     local function colorRGB(t, k)
         local h = 0.55 + 0.07 * math.sin(t * 1.3 + k * 2.1)
@@ -645,6 +646,10 @@ function Lib:CreateWindow(cfg)
         if relojRGB - ultRGB < 0.03 then return end
         ultRGB = relojRGB
         if main.Visible then
+            if rgbSub then
+                rgbSub.Offset = Vector2.new(math.sin(relojRGB * 0.8 + 1) * 0.4, 0)
+                rgbSub.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 3.8)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 2.2)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 0.6)) })
+            end
             if rgbTitulo then
                 rgbTitulo.Offset = Vector2.new(math.sin(relojRGB * 0.8) * 0.4, 0)
                 rgbTitulo.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, colorRGB(relojRGB, 0.6)), ColorSequenceKeypoint.new(0.5, colorRGB(relojRGB, 2.2)), ColorSequenceKeypoint.new(1, colorRGB(relojRGB, 3.8)) })
@@ -676,10 +681,11 @@ function Lib:CreateWindow(cfg)
     local cabecera = N("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), ZIndex = 5 }, main)
     local tit = N("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(14, 10), Font = F_DISP, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Text = titulo, TextColor3 = BLANCO, ZIndex = 6 }, cabecera)
     rgbTitulo = N("UIGradient", {}, tit)
-    local sub = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 14), Position = UDim2.fromOffset(0, 13), Font = F_MED, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Text = autor, ZIndex = 6 }, cabecera), "TextColor3", "Sub")
+    local sub = N("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(0, 10), Font = F_DISP, TextSize = 14, TextColor3 = BLANCO, TextXAlignment = Enum.TextXAlignment.Left, Text = autor, ZIndex = 6 }, cabecera)
+    rgbSub = N("UIGradient", {}, sub)
     local ver = T(N("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromOffset(SW - 20, 14), Position = UDim2.fromOffset(14, 32), Font = F_MED, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Text = tostring(cfg.Version or ""), ZIndex = 6 }, cabecera), "TextColor3", "Acento")
     local function acomodarSub()
-        sub.Position = UDim2.fromOffset(14 + tit.AbsoluteSize.X + 6, 14)
+        sub.Position = UDim2.fromOffset(14 + tit.AbsoluteSize.X + 8, 10)
     end
     tit:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodarSub)
     task.defer(acomodarSub)
